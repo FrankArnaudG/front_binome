@@ -67,11 +67,13 @@ post_install do |installer|
       # dans voice_call_service.dart, nearby_comms.dart, distance_screen.dart,
       # live_location_service.dart — le reste, ex. Bluetooth/Nearby, est
       # Android uniquement, voir NearbyPermissions).
-      config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] ||= ['$(inherited)']
-      config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] << 'PERMISSION_MICROPHONE=1'
-      config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] << 'PERMISSION_CAMERA=1'
-      config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] << 'PERMISSION_LOCATION=1'
-      config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] << 'PERMISSION_LOCATION_WHENINUSE=1'
+      # CocoaPods stocke GCC_PREPROCESSOR_DEFINITIONS comme une CHAÎNE (ex. "$(inherited)
+      # COCOAPODS=1"), pas un tableau — un `<<` dessus concatène des caractères au lieu
+      # d'ajouter un mot, corrompant la valeur. On reconstruit toujours une chaîne propre.
+      existing_defs = config.build_settings['GCC_PREPROCESSOR_DEFINITIONS']
+      existing_defs = existing_defs.is_a?(Array) ? existing_defs.join(' ') : (existing_defs || '$(inherited)')
+      config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] =
+        "#{existing_defs} PERMISSION_MICROPHONE=1 PERMISSION_CAMERA=1 PERMISSION_LOCATION=1 PERMISSION_LOCATION_WHENINUSE=1"
     end
   end
 end
