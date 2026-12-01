@@ -51,6 +51,20 @@
 	<string>Votre position sert uniquement si vous activez "Partager ma position" pour calculer la distance avec votre binôme — mise à jour en continu tant que l'app est ouverte et l'option activée, mais jamais en arrière-plan ni sans action explicite de votre part.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>L'accès à vos photos sert uniquement à choisir une image pour les usages que vous lancez vous-même dans l'app (Jardin secret et avatar, visibles de votre binôme uniquement ; photo de couverture d'un faire-part, visible des invités que vous choisissez) — jamais utilisée à d'autres fins.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Utilisé par le mode "présentiel connecté" des jeux pour se connecter directement à l'appareil de votre binôme, à proximité, sans passer par internet.</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Utilisé par le mode "présentiel connecté" des jeux pour se connecter directement à l'appareil de votre binôme quand le Wifi n'est pas disponible.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_bno-memory._tcp</string>
+		<string>_bno-tictactoe._tcp</string>
+		<string>_bno-dotsquares._tcp</string>
+		<string>_bno-numhunt._tcp</string>
+		<string>_bno-warcard._tcp</string>
+		<string>_bno-suitbattle._tcp</string>
+		<string>_bno-battleship._tcp</string>
+	</array>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>GIDClientID</key>

@@ -130,7 +130,10 @@ class NumberHuntModeScreen extends StatefulWidget {
 }
 
 class _NumberHuntModeScreenState extends State<NumberHuntModeScreen> {
-  bool get _nearbySupported => !kIsWeb && Platform.isAndroid;
+  // iOS utilise MultipeerConnectivity (voir ios/Runner/NearbyMultipeerBridge.swift) derrière le
+  // même plugin Dart nearby_connections — mais ne peut se connecter qu'à un AUTRE iPhone, jamais à
+  // un Android (protocoles natifs non interopérables, voir demande utilisateur).
+  bool get _nearbySupported => !kIsWeb && (Platform.isAndroid || Platform.isIOS);
 
   Map<String, int>? _economyRate;
   GameTrialStatus? _trialStatus;

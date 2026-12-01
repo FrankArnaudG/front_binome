@@ -240,10 +240,13 @@ class NearbyComms {
     }
   }
 
-  /// Conversion YUV_420_888 (Android, 3 plans semi-planaires Y/U/V, voir
-  /// demande utilisateur : Nearby Connections est de toute façon
-  /// Android-only dans cette app) vers une image RGB — algorithme standard
-  /// BT.601, aucune dépendance à un encodeur matériel/plateforme.
+  /// Conversion YUV 4:2:0 vers une image RGB — algorithme standard BT.601,
+  /// aucune dépendance à un encodeur matériel/plateforme. Le même
+  /// `ImageFormatGroup.yuv420` ne donne PAS le même nombre de plans selon la
+  /// plateforme (voir demande utilisateur : activer ce mode aussi sur iOS) :
+  /// Android livre 3 plans séparés Y/U/V (YUV_420_888), iOS livre 2 plans —
+  /// Y puis un plan U/V ENTRELACÉ (kCVPixelFormatType_420YpCbCr8BiPlanar) —
+  /// d'où la branche ci-dessous selon `frame.planes.length`.
   img.Image _yuv420ToImage(cam.CameraImage frame) {
     final width = frame.width;
     final height = frame.height;
@@ -251,10 +254,13 @@ class NearbyComms {
 
     final yPlane = frame.planes[0];
     final uPlane = frame.planes[1];
-    final vPlane = frame.planes[2];
+    // Absent sur iOS (2 plans seulement) — l'accès U/V ci-dessous retombe
+    // alors sur `uPlane`, qui contient déjà U et V entrelacés sur cette
+    // plateforme (voir doc de méthode).
+    final vPlane = frame.planes.length >= 3 ? frame.planes[2] : null;
     final yRowStride = yPlane.bytesPerRow;
     final uvRowStride = uPlane.bytesPerRow;
-    final uvPixelStride = uPlane.bytesPerPixel ?? 1;
+    final uvPixelStride = uPlane.bytesPerPixel ?? (vPlane == null ? 2 : 1);
 
     for (int y = 0; y < height; y++) {
       final yRow = y * yRowStride;
@@ -263,7 +269,7 @@ class NearbyComms {
         final uvIndex = uvRow + (x >> 1) * uvPixelStride;
         final yValue = yPlane.bytes[yRow + x];
         final uValue = uPlane.bytes[uvIndex];
-        final vValue = vPlane.bytes[uvIndex];
+        final vValue = vPlane != null ? vPlane.bytes[uvIndex] : uPlane.bytes[uvIndex + 1];
 
         final r = (yValue + 1.402 * (vValue - 128)).round().clamp(0, 255);
         final g = (yValue - 0.344136 * (uValue - 128) - 0.714136 * (vValue - 128)).round().clamp(0, 255);

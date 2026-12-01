@@ -19,7 +19,16 @@ class NearbyPermissions {
   static const _locationOffKey = 'nearby_location_service_off';
 
   /// `null` si tout est en règle ; sinon la clé de traduction du message à afficher.
+  ///
+  /// La localisation n'est exigée que sur Android : c'est une contrainte du
+  /// scan Bluetooth bas niveau de Nearby Connections (voir doc Google), pas
+  /// de MultipeerConnectivity côté iOS (voir demande utilisateur : activer
+  /// ce mode aussi sur iPhone) — ce dernier gère lui-même sa demande
+  /// d'autorisation "réseau local" via NSLocalNetworkUsageDescription, sans
+  /// passer par permission_handler.
   static Future<String?> problemKey() async {
+    if (!kIsWeb && Platform.isIOS) return null;
+
     final permissions = <Permission>[Permission.locationWhenInUse];
 
     if (!kIsWeb && Platform.isAndroid) {
